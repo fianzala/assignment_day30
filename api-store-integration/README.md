@@ -1,16 +1,84 @@
-# React + Vite
+# Toko Silent Majority
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplikasi katalog produk berbasis React yang menggunakan Fake Store API. Pengguna dapat melihat produk, membuka detail produk, dan menjelajahi produk berdasarkan kategori. Admin dapat mengelola produk melalui halaman khusus.
 
-Currently, two official plugins are available:
+## Fitur utama
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Menampilkan daftar produk dan detail setiap produk.
+- Menampilkan kategori dan produk berdasarkan kategori.
+- Login demo dengan pilihan peran Pembeli atau Admin.
+- Halaman kategori dan produk berdasarkan kategori dibatasi untuk role `buyer`.
+- Halaman Kelola Produk dibatasi untuk role `admin`, dengan fitur tambah, ubah, dan hapus produk.
+- Tampilan responsif menggunakan Tailwind CSS.
 
-## React Compiler
+## Teknologi dan library
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19
+- React DOM 19
+- React Router DOM 7
+- Tailwind CSS 4
+- Vite 8
+- `@tailwindcss/vite`
+- Oxlint
 
-## Expanding the Oxlint configuration
+## Instalasi
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Pastikan Node.js dan npm sudah terpasang, lalu jalankan perintah berikut dari folder proyek:
+
+```bash
+npm install
+```
+
+## Menjalankan aplikasi
+
+Jalankan server pengembangan:
+
+```bash
+npm run dev
+```
+
+Buka URL lokal yang ditampilkan Vite di terminal.
+
+Perintah lain yang tersedia:
+
+```bash
+npm run build
+npm run preview
+npm run lint
+```
+
+## Halaman dan akses
+
+| Halaman | Path | Akses |
+| --- | --- | --- |
+| Beranda | `/` | Publik |
+| Daftar produk | `/products` | Publik |
+| Detail produk | `/products/:id` | Publik |
+| Login | `/login` | Publik |
+| Kategori | `/categories` | Role `buyer` |
+| Produk berdasarkan kategori | `/categories/:category` | Role `buyer` |
+| Kelola Produk | `/manage-products` | Role `admin` |
+
+Login pada proyek ini adalah simulasi berbasis role, bukan sistem autentikasi produksi. Informasi user disimpan di `localStorage`; pembatasan route di frontend tidak menggantikan otorisasi di backend.
+
+## Endpoint API
+
+API dasar: [https://fakestoreapi.com](https://fakestoreapi.com)
+
+| Method | Endpoint | Kegunaan |
+| --- | --- | --- |
+| `GET` | `/products` | Mengambil daftar produk |
+| `GET` | `/products/:id` | Mengambil detail produk |
+| `GET` | `/products/categories` | Mengambil daftar kategori |
+| `GET` | `/products/category/:category` | Mengambil produk pada kategori |
+| `POST` | `/products` | Simulasi membuat produk |
+| `PATCH` | `/products/:id` | Simulasi memperbarui produk |
+| `DELETE` | `/products/:id` | Simulasi menghapus produk |
+
+## Catatan Fake Store API
+
+Fake Store API menyediakan data contoh. Operasi `POST`, `PATCH`, dan `DELETE` memberikan respons simulasi, tetapi perubahan tidak disimpan secara permanen di server. Karena itu, perubahan dari halaman Kelola Produk hanya terlihat di state aplikasi saat ini dan dapat hilang setelah halaman dimuat ulang.
+
+## Repository
+
+[GitHub: fianzala/assignment_day30](https://github.com/fianzala/assignment_day30)

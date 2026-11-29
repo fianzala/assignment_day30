@@ -5,8 +5,10 @@ import Home from './pages/Home'
 import Products from './pages/Products'
 import ProductDetail from './pages/ProductDetail'
 import Login from './pages/Login'
-import Admin from './pages/Admin'
 import NotFound from './pages/NotFound'
+import Category from './pages/Category'
+import ProductByCategory from './pages/ProductByCategory'
+import ManageProducts from './pages/ManageProducts'
 
 export default function App() {
   return (
@@ -18,7 +20,15 @@ export default function App() {
         <Route path="login" element={<Login />} />
 
         <Route element={<ProtectedRoute allowedRole="admin" />}>
-          <Route path="admin" element={<Admin />} />
+          <Route path="manage-products" element={<ManageProducts />} />
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRole="buyer" />}>
+          <Route path="categories" element={<Category />} />
+          <Route
+            path="categories/:category"
+            element={<ProductByCategory />}
+          />
         </Route>
 
         <Route path="*" element={<NotFound />} />

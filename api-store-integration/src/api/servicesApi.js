@@ -12,11 +12,20 @@ const jsonBody = (method, data) => ({
   body: JSON.stringify(data),
 })
 
-export const getServices = (signal) =>
+export const getProducts = (signal) =>
   request(BASE_URL, { signal })
 
-export const getServicesByProduct = (id, signal) =>
+export const getProductById = (id, signal) =>
   request(`${BASE_URL}/${id}`, { signal })
+
+export const getCategories = (signal) =>
+  request(`${BASE_URL}/categories`, { signal })
+
+export const getProductsByCategory = (category, signal) =>
+  request(
+    `${BASE_URL}/category/${encodeURIComponent(category)}`,
+    { signal },
+  )
 
 export const createService = (data) =>
   request(BASE_URL, jsonBody('POST', data))
