@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import { getProductById } from '../api/servicesApi.js'
 
 export default function ProductDetail() {
@@ -9,42 +9,40 @@ export default function ProductDetail() {
     const [error, setError] = useState('')
 
     useEffect(() => {
-        const controller = new AbortController()
-        const productId = Number(id)
-
-        setProduct(null)
-        setError('')
-        setIsLoading(true)
-
-        async function loadProduct() {
-            if (!Number.isInteger(productId) || productId <= 0) {
-                setError('Invalid product ID')
-                setIsLoading(false)
-                return
-            }
+        async function fetchProduct() {
+            setIsLoading(true)
+            setError('')
+            setProduct(null)
 
             try {
-                const result = await getProductById(
-                    productId,
-                    controller.signal
-                )
-                setProduct(result)
-            } catch (err) {
-                if (err.name !== 'AbortError') {
-                    setError(err instanceof Error ? err.message : 'Failed to load product')
-                }
+            const result = await getProductById(id)
+
+            const isEmpty =
+                !result ||
+                (typeof result === 'object' && Object.keys(result).length === 0)
+
+            setProduct(isEmpty ? null : result)
+            } catch (error) {
+                setError(error.message);
             } finally {
-                if (!controller.signal.aborted) setIsLoading(false)
+                setIsLoading(false)
             }
         }
 
-        loadProduct()
-        return () => controller.abort()
+        fetchProduct()
     }, [id])
 
-    if (isLoading) return <p>Loading product...</p>
-    if (error) return <p role="alert">Could not load product: {error}</p>
-    if (!product) return <p>Product not found</p>
+    if (isLoading) {
+        return <p role="status">Loading product...</p>
+    }
+
+    if (error) {
+        return <p role="alert">Could not load product: {error}</p>
+    }
+
+    if (!product) {
+        return <Navigate to="/not-found" replace />
+    }
 
     const price = new Intl.NumberFormat('en-US', {
         style: 'currency',

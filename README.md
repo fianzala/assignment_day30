@@ -1,45 +1,36 @@
 # Toko Silent Majority
 
-Aplikasi katalog produk berbasis React yang menggunakan Fake Store API. Pengguna dapat melihat produk, membuka detail produk, dan menjelajahi produk berdasarkan kategori. Admin dapat mengelola produk melalui halaman khusus.
+Aplikasi katalog produk berbasis React dan Fake Store API. Pengunjung dapat melihat produk dan kategori, sementara pengguna yang berhasil login dapat membuka halaman Kelola Produk.
 
-## Fitur utama
+## Fitur
 
-- Menampilkan daftar produk dan detail setiap produk.
-- Menampilkan kategori dan produk berdasarkan kategori.
-- Login demo dengan pilihan peran Pembeli atau Admin.
-- Halaman kategori dan produk berdasarkan kategori dibatasi untuk role `buyer`.
-- Halaman Kelola Produk dibatasi untuk role `admin`, dengan fitur tambah, ubah, dan hapus produk.
-- Tampilan responsif menggunakan Tailwind CSS.
+- Beranda menampilkan hero dan section **Produk Favorit** berisi tiga produk dengan rating tertinggi.
+- Halaman Produk menampilkan kartu kategori sebagai filter langsung; pilihan **Semua kategori** mengembalikan seluruh produk tanpa membuka halaman baru.
+- Daftar produk memiliki pagination berdasarkan hasil filter. Rating dan jumlah ulasan tampil pada kartu produk.
+- Halaman detail produk; ID produk yang tidak ditemukan diarahkan ke halaman Not Found.
+- Produk dapat dilihat menurut kategori tanpa login.
+- Form login memverifikasi username dan password melalui Fake Store API.
+- Halaman Kelola Produk menyediakan simulasi tambah, ubah, dan hapus produk, serta fallback gambar jika URL gambar gagal dimuat.
+- Layout responsif dengan Tailwind CSS.
 
-## Teknologi dan library
+## Teknologi
 
-- React 19
-- React DOM 19
+- React 19 dan React DOM 19
 - React Router DOM 7
-- Tailwind CSS 4
+- Tailwind CSS 4 dengan Vite
 - Vite 8
-- `@tailwindcss/vite`
 - Oxlint
-
-## Instalasi
-
-Pastikan Node.js dan npm sudah terpasang, lalu jalankan perintah berikut dari folder proyek:
-
-```bash
-npm install
-```
 
 ## Menjalankan aplikasi
 
-Jalankan server pengembangan:
+Dari folder `api-store-integration`, jalankan:
 
 ```bash
+npm install
 npm run dev
 ```
 
-Buka URL lokal yang ditampilkan Vite di terminal.
-
-Perintah lain yang tersedia:
+Buka URL lokal yang ditampilkan Vite. Perintah tambahan:
 
 ```bash
 npm run build
@@ -51,37 +42,46 @@ npm run lint
 
 | Halaman | Path | Akses |
 | --- | --- | --- |
-| Beranda | `/` | Publik |
-| Daftar produk | `/products` | Publik |
+| Beranda dan Produk Favorit | `/` | Publik |
+| Daftar produk dan filter kategori | `/products` | Publik |
 | Detail produk | `/products/:id` | Publik |
+| Produk berdasarkan kategori | `/categories/:category` | Publik |
 | Login | `/login` | Publik |
-| Kategori | `/categories` | Role `buyer` |
-| Produk berdasarkan kategori | `/categories/:category` | Role `buyer` |
-| Kelola Produk | `/manage-products` | Role `admin` |
+| Kelola Produk | `/manage-products` | Perlu login |
 
-Login pada proyek ini adalah simulasi berbasis role, bukan sistem autentikasi produksi. Informasi user disimpan di `localStorage`; pembatasan route di frontend tidak menggantikan otorisasi di backend.
+Pada halaman `/products`, memilih kartu kategori langsung memfilter daftar produk di bawahnya. Pilihan **Semua kategori** menampilkan kembali seluruh produk. Tidak ada navigasi ke halaman baru saat filter dipilih. Path `/categories` lama mengarahkan pengunjung ke Beranda, sedangkan `/categories/:category` tetap tersedia untuk akses langsung. Jika pengunjung belum login dan membuka `/manage-products`, aplikasi mengarahkannya ke halaman login, lalu kembali ke halaman asal setelah login berhasil.
 
-## Endpoint API
+## Login dengan Fake Store API
 
-API dasar: [https://fakestoreapi.com](https://fakestoreapi.com)
+Login mengirim kredensial yang dimasukkan pengguna ke endpoint `POST https://fakestoreapi.com/auth/login`. Aplikasi tidak menyimpan username atau password di source code dan tidak menyimpan password setelah login. Saat login berhasil, API mengembalikan token; aplikasi menyimpan token dan username di `localStorage` agar sesi tetap tersedia setelah refresh. Logout menghapus data sesi tersebut.
+
+Gunakan pasangan `username` dan `password` milik salah satu user contoh yang disediakan API. Daftar user dapat dilihat di [Fake Store API Users](https://fakestoreapi.com/users); gunakan nilai `username` dan `password` dari record user yang sama. Jangan menaruh kredensial tersebut di source code atau commit ke repository.
+
+Fake Store API hanya mengembalikan token dan tidak memberikan role admin/buyer. Karena itu, aplikasi memperlakukan setiap login yang berhasil sebagai pengguna terautentikasi dan mengizinkannya membuka Kelola Produk. Pembatasan route ini hanya di sisi frontend, bukan sistem otorisasi yang aman untuk produksi.
+
+## Endpoint yang digunakan
 
 | Method | Endpoint | Kegunaan |
 | --- | --- | --- |
-| `GET` | `/products` | Mengambil daftar produk |
+| `GET` | `/products` | Mengambil daftar produk awal |
 | `GET` | `/products/:id` | Mengambil detail produk |
 | `GET` | `/products/categories` | Mengambil daftar kategori |
-| `GET` | `/products/category/:category` | Mengambil produk pada kategori |
-| `POST` | `/products` | Simulasi membuat produk |
-| `PATCH` | `/products/:id` | Simulasi memperbarui produk |
+| `GET` | `/products/category/:category` | Mengambil produk dalam kategori |
+| `POST` | `/auth/login` | Memverifikasi kredensial dan memperoleh token |
+| `POST` | `/products` | Simulasi menambah produk |
+| `PATCH` | `/products/:id` | Simulasi mengubah produk |
 | `DELETE` | `/products/:id` | Simulasi menghapus produk |
 
-## Catatan Fake Store API
+Halaman Produk mengambil daftar produk dan kategori dari API, lalu memfilter kategori dan membagi hasilnya ke beberapa halaman di browser. Pagination menggunakan seluruh data yang sudah dimuat; perpindahan halaman tidak membuat request API baru. Fake Store API menyediakan parameter `limit`, tetapi tidak menyediakan parameter `page` atau `offset` untuk mengambil satu halaman tertentu.
 
-Fake Store API menyediakan data contoh. Operasi `POST`, `PATCH`, dan `DELETE` memberikan respons simulasi, tetapi perubahan tidak disimpan secara permanen di server. Karena itu, perubahan dari halaman Kelola Produk hanya terlihat di state aplikasi saat ini dan dapat hilang setelah halaman dimuat ulang.
+Operasi tambah, ubah, dan hapus pada Fake Store API bersifat simulasi dan tidak tersimpan permanen di server. Perubahan dapat terlihat di aplikasi sampai data dimuat ulang, lalu kembali ke data API. Untuk penyimpanan permanen dibutuhkan backend atau layanan data yang mendukung perubahan persisten.
 
 ## Repository
 
 [GitHub: fianzala/assignment_day30](https://github.com/fianzala/assignment_day30)
 
-Use Final Version:
+Untuk mengambil branch `final`:
+
+```bash
 git clone --branch final https://github.com/fianzala/assignment_day30.git
+```

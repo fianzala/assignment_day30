@@ -30,32 +30,25 @@ export default function ManageProducts() {
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
-    const controller = new AbortController()
-
-    async function loadData() {
+    const loadData = async () => {
+      setError('')
+      setNotice('')
       try {
-        const [productData, categoryData] = await Promise.all([
-          getProducts(controller.signal),
-          getCategories(controller.signal),
+          setIsLoading(true);
+          const [productData, categoryData] = await Promise.all([
+          getProducts(),
+          getCategories(),
         ])
-
-        if (!controller.signal.aborted) {
-          setProducts(productData)
-          setCategories(categoryData)
-        }
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          setError(
-            err instanceof Error ? err.message : 'Gagal memuat data produk.',
-          )
-        }
+        setProducts(productData)
+        setCategories(categoryData)
+      } catch (error) {
+          setError(error.message);
       } finally {
-        if (!controller.signal.aborted) setIsLoading(false)
+          setIsLoading(false);
       }
     }
 
     loadData()
-    return () => controller.abort()
   }, [])
 
   function resetForm() {
@@ -70,6 +63,15 @@ export default function ManageProducts() {
 
   async function handleSubmit(event) {
     event.preventDefault()
+
+    if (isSaving) return
+
+    const price = Number(form.price)
+    if (!Number.isFinite(price) || price <= 0) {
+      setError('Harga harus berupa angka lebih besar dari 0.')
+      return
+    }
+
     setError('')
     setNotice('')
     setIsSaving(true)
@@ -89,7 +91,12 @@ export default function ManageProducts() {
         setProducts((currentProducts) =>
           currentProducts.map((product) =>
             product.id === editingId
-              ? { ...product, ...payload, ...updatedProduct }
+              ? {
+                  ...product,
+                  ...(updatedProduct ?? {}),
+                  ...payload,
+                  id: product.id,
+                }
               : product,
           ),
         )
@@ -320,6 +327,10 @@ export default function ManageProducts() {
                           <img
                             src={product.image}
                             alt=""
+                            onError={(event) => {
+                              event.currentTarget.onerror = null
+                              event.currentTarget.src = '/image-placeholder.png'
+                            }}
                             className="h-12 w-12 rounded-lg bg-slate-50 object-contain p-1"
                           />
                           <div className="min-w-0">

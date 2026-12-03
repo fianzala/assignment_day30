@@ -26,6 +26,20 @@ export default function ProductCard({ product }) {
             {product.category}
           </span>
 
+          {product.rating?.rate != null && (
+            <p className="mt-3 flex items-center gap-1 text-sm font-medium text-slate-700">
+              <span aria-hidden="true" className="text-amber-500">
+                ★
+              </span>
+              {Number(product.rating.rate).toFixed(1)}
+              {product.rating.count != null && (
+                <span className="font-normal text-slate-500">
+                  ({product.rating.count} ulasan)
+                </span>
+              )}
+            </p>
+          )}
+
           <h2 className="mt-3 line-clamp-2 text-base font-semibold leading-6 text-slate-900">
             {product.title}
           </h2>

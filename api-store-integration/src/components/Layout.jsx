@@ -30,15 +30,9 @@ export default function Layout() {
                         Produk
                     </NavLink>
 
-                    {user?.role === 'admin' && (
+                    {user && (
                     <NavLink to="/manage-products" className={navLinkClass}>
                         Kelola Produk
-                    </NavLink>
-                    )}
-
-                    {user?.role === 'buyer' && (
-                    <NavLink to="/categories" className={navLinkClass}>
-                        Kategori
                     </NavLink>
                     )}
 
@@ -49,18 +43,14 @@ export default function Layout() {
                     )}
 
                     {user && (
-                        <>
+                    <>
                         <span className="px-3 py-2 text-sm text-slate-600">
-                            Halo, {user.name}
+                        Halo, {user.username}
                         </span>
-                        <button
-                            type="button"
-                            onClick={logout}
-                            className="rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 cursor-pointer transition-colors hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700"
-                        >
-                            Logout
+                        <button type="button" onClick={logout} className="rounded-lg px-3 py-2 text-sm font-medium cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-100" >
+                        Logout
                         </button>
-                        </>
+                    </>
                     )}
                 </div>
             </nav>

@@ -10,13 +10,11 @@ export default function ProductByCategory() {
     const [error, setError] = useState('')
 
     useEffect(() => {
-        const controller = new AbortController()
-
         setProducts([])
         setError('')
         setIsLoading(true)
 
-        async function loadProducts() {
+        const loadProducts = async () => {
             if (!category) {
                 setError('Kategori tidak valid.')
                 setIsLoading(false)
@@ -24,27 +22,17 @@ export default function ProductByCategory() {
             }
 
             try {
-                const result = await getProductsByCategory(
-                category,
-                controller.signal,
-                )
+                const result = await getProductsByCategory(category)
 
-                if (!controller.signal.aborted) setProducts(result)
-            } catch (err) {
-                if (err.name !== 'AbortError') {
-                setError(
-                    err instanceof Error
-                    ? err.message
-                    : 'Gagal memuat produk dalam kategori ini.',
-                )
-                }
+                setProducts(result)
+            } catch (error) {
+                setError(error.message);
             } finally {
-                if (!controller.signal.aborted) setIsLoading(false)
+                setIsLoading(false);
             }
         }
 
         loadProducts()
-        return () => controller.abort()
     }, [category])
 
     if (isLoading) {

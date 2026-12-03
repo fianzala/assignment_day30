@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Navigate, Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import Home from './pages/Home'
@@ -15,20 +15,17 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Home />} />
+        <Route path="categories" element={<Navigate to="/" replace />} />
+        <Route
+          path="categories/:category"
+          element={<ProductByCategory />}
+        />
         <Route path="products" element={<Products />} />
         <Route path="products/:id" element={<ProductDetail />} />
         <Route path="login" element={<Login />} />
 
-        <Route element={<ProtectedRoute allowedRole="admin" />}>
+        <Route element={<ProtectedRoute />}>
           <Route path="manage-products" element={<ManageProducts />} />
-        </Route>
-
-        <Route element={<ProtectedRoute allowedRole="buyer" />}>
-          <Route path="categories" element={<Category />} />
-          <Route
-            path="categories/:category"
-            element={<ProductByCategory />}
-          />
         </Route>
 
         <Route path="*" element={<NotFound />} />

@@ -1,18 +1,26 @@
 import { createContext, useContext, useState } from 'react'
+import { loginUser } from '../api/servicesApi.js'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() =>
-    JSON.parse(localStorage.getItem('user') || 'null')
-  )
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('user') || 'null')
+    } catch {
+      return null
+    }
+  })
 
-  const login = (role) => {
-    const u = { name: role === 'admin' ? 'Admin Toko' : 'Pembeli', role }
-    setUser(u)
-    localStorage.setItem('user', JSON.stringify(u))
+  async function login(username, password) {
+    const token = await loginUser({ username, password })
+    const signedInUser = { username, token }
+
+    localStorage.setItem('user', JSON.stringify(signedInUser))
+    setUser(signedInUser)
   }
-  const logout = () => {
+
+  function logout() {
     setUser(null)
     localStorage.removeItem('user')
   }
@@ -24,5 +32,4 @@ export function AuthProvider({ children }) {
   )
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext)
